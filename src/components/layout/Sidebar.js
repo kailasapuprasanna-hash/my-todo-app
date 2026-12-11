@@ -1,0 +1,9 @@
+import React from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useTasks } from '../../context/TaskContext';
+const views = [['All tasks', '▤'], ['Today', '◷'], ['Upcoming', '▦'], ['Important', '☆'], ['Completed', '✓']];
+export default function Sidebar({ open, close }) {
+  const { filter, setFilter, tasks, categories, addCategory } = useTasks(); const { logout } = useAuth();
+  const choose = (name) => { setFilter(name); close?.(); };
+  return <><div className={`sidebar-shade ${open ? 'show' : ''}`} onClick={close} /><aside className={`sidebar ${open ? 'open' : ''}`}><div className="side-label">WORKSPACE</div><div className="nav-list">{views.map(([name, icon]) => <button key={name} className={`side-link ${filter === name ? 'active' : ''}`} onClick={() => choose(name)}><span className="side-icon">{icon}</span>{name}<span className="side-count">{name === 'All tasks' ? tasks.length : name === 'Completed' ? tasks.filter(t => t.completed).length : ''}</span></button>)}</div><div className="side-label category-label">YOUR CATEGORIES <button onClick={() => { const name = window.prompt('Name your category'); if (name) { addCategory(name); choose(name.trim()); } }}>＋</button></div><div className="nav-list">{categories.map((name, i) => <button key={name} className={`side-link ${filter === name ? 'active' : ''}`} onClick={() => choose(name)}><span className={`category-dot dot-${i % 4}`} />{name}<span className="side-count">{tasks.filter(t => t.category === name).length}</span></button>)}</div><div className="side-bottom"><div className="tip-card"><span>✦</span><b>Stay on track</b><p>Small steps every day lead to big results.</p></div><button className="side-link logout" onClick={logout}><span className="side-icon">↪</span>Log out</button><div className="side-foot">Made for your best work <span>♥</span></div></div></aside></>;
+}
